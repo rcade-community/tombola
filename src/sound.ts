@@ -4,12 +4,12 @@ import { namedNoteToHz, semitonesToHz } from "pitch-utils"
 const audioCtx = new AudioContext();
 
 // let LAST_PLAYED_AT
-function playSound(frequency: number, v: number) {
+export function playSound(frequency: number, v: number) {
   // const curTime = performance.now()
 
   const gainNode = audioCtx.createGain();
   gainNode.connect(audioCtx.destination);
-  gainNode.gain.value = 0.1
+  gainNode.gain.value = 0.6
   // gainNode.gain.value = Math.max(0, Math.log(v))
 
   const oscillator = audioCtx.createOscillator();

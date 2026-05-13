@@ -5,6 +5,7 @@ import * as mathHelpers from './mathHelpers';
 import * as shapes from './shapes';
 import * as sound from './sound';
 import { PitchType, Point, AnimatedPoint, Line } from './types';
+import { namedNoteToHz, semitonesToHz, semitonesToNoteName, midiToNoteObject, midiToHz } from "pitch-utils"
 
 const P1_SPINNER = spinners.PLAYER_1.SPINNER
 const P2_SPINNER = spinners.PLAYER_2.SPINNER
@@ -12,7 +13,7 @@ const P2_SPINNER = spinners.PLAYER_2.SPINNER
 // Rcade game dimensions
 const WIDTH = 336;
 const HEIGHT = 262;
-const COLLISION_RADIUS = 1.5
+const COLLISION_RADIUS = 5 // 1.5
 
 function showStartScreen() {
   // Show start screen
@@ -53,6 +54,18 @@ const sketch = (p: p5) => {
     let P1DOWN_WAS_PRESSED = false
     let P1RIGHT_WAS_PRESSED = false
     let P1LEFT_WAS_PRESSED = false
+    let P2UP_WAS_PRESSED = false
+    let P2DOWN_WAS_PRESSED = false
+    let P2RIGHT_WAS_PRESSED = false
+    let P2LEFT_WAS_PRESSED = false
+    const pentatonic_intervals = [2, 2, 3, 2, 3]
+    let pentatonic_p1x = 4
+    let pentatonic_p2x = 1
+
+
+    let rootNote = 60
+    let thirdNote = 64
+    let fifthNote = 67
 
     p.setup = () => {
         p.createCanvas(WIDTH, HEIGHT);
@@ -112,7 +125,11 @@ const sketch = (p: p5) => {
           const collisionUpdate = shapes.getCollisionUpdate(b, edges, COLLISION_RADIUS)
           if (collisionUpdate) {
             const normNormal = mathHelpers.getNorm({ x: b.vx, y: b.vy })
-            sound.genChord(p, b, t, normNormal, currentRoot)
+            // sound.genChord(p, b, t, normNormal, currentRoot)
+
+            sound.playSound(midiToHz(rootNote), normNormal)
+            sound.playSound(midiToHz(thirdNote), normNormal)
+            // sound.playSound(midiToHz(fifthNote), normNormal)
           } else {
             b.vy += gravity * 0.005
             b.x = b.px + b.vx
@@ -147,22 +164,52 @@ const sketch = (p: p5) => {
         }
         P2B_WAS_PRESSED = PLAYER_2.B
 
+
+
         if (PLAYER_1.DPAD.up && !P1UP_WAS_PRESSED) {
           currentRoot = sound.getRootChromatic(currentRoot, 1)
+          rootNote += 1
         }
         if (PLAYER_1.DPAD.down && !P1DOWN_WAS_PRESSED) {
           currentRoot = sound.getRootChromatic(currentRoot, -1)
+          rootNote -= 1
         }
         if (PLAYER_1.DPAD.right && !P1RIGHT_WAS_PRESSED) {
           currentRoot = sound.getRootCircleOfFifths(currentRoot, 1)
+          // thirdNote += 1
+          // fifthNote += 1
+          pentatonic_p1x = (pentatonic_p1x + 1) % 5
+          rootNote += pentatonic_intervals[pentatonic_p1x]
         }
         if (PLAYER_1.DPAD.left && !P1LEFT_WAS_PRESSED) {
           currentRoot = sound.getRootCircleOfFifths(currentRoot, -1)
+          // thirdNote -= 1
+          // fifthNote -= 1
+          rootNote -= pentatonic_intervals[pentatonic_p1x]
+          pentatonic_p1x = (pentatonic_p1x + 4) % 5
+        }
+        if (PLAYER_2.DPAD.up && !P2UP_WAS_PRESSED) {
+          thirdNote += 1
+        }
+        if (PLAYER_2.DPAD.down && !P2DOWN_WAS_PRESSED) {
+          thirdNote -= 1
+        }
+        if (PLAYER_2.DPAD.right && !P2RIGHT_WAS_PRESSED) {
+          pentatonic_p2x = (pentatonic_p2x + 1) % 5
+          thirdNote += pentatonic_intervals[pentatonic_p2x]
+        }
+        if (PLAYER_2.DPAD.left && !P2LEFT_WAS_PRESSED) {
+          thirdNote -= pentatonic_intervals[pentatonic_p2x]
+          pentatonic_p2x = (pentatonic_p2x + 4) % 5
         }
         P1UP_WAS_PRESSED = PLAYER_1.DPAD.up
         P1DOWN_WAS_PRESSED = PLAYER_1.DPAD.down
         P1RIGHT_WAS_PRESSED = PLAYER_1.DPAD.right
         P1LEFT_WAS_PRESSED = PLAYER_1.DPAD.left
+        P2UP_WAS_PRESSED = PLAYER_2.DPAD.up
+        P2DOWN_WAS_PRESSED = PLAYER_2.DPAD.down
+        P2RIGHT_WAS_PRESSED = PLAYER_2.DPAD.right
+        P2LEFT_WAS_PRESSED = PLAYER_2.DPAD.left
 
         if (P1_SPINNER) {
           const stepDelta = P1_SPINNER.consume_step_delta()
@@ -192,13 +239,18 @@ const sketch = (p: p5) => {
           p.textSize(10);
           p.text(`t: ${t}`, 10, 10);
 
+          const asStr = (x) => `${x['note']}${x['octave']}`
+
           let spacer = 25
           for (const [label, value] of [
             [`spinRate`, spinRate],
             [`spinRateConversionRatio`, spinRateConversionRatio],
             [`hexagon rotation`, hexagonEdgeRotation],
             [`hexagon rotation ratio`, hexagonEdgeRotationConversionRatio],
-            [`current chord root`, currentRoot],
+            [
+              `current chord`,
+              `${asStr(midiToNoteObject(rootNote))} ${asStr(midiToNoteObject(thirdNote))}`
+            ],
           ]) {
             p.text(`${label}: ${value}`, 10, spacer)
             spacer += 15
