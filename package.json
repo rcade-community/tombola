@@ -17,6 +17,8 @@
     },
     "dependencies": {
         "@rcade/plugin-input-classic": "^0.2.1",
-        "p5": "^1.11.3"
+        "@rcade/plugin-input-spinners": "^0.2.3",
+        "p5": "^1.11.3",
+        "pitch-utils": "^0.5.0"
     }
 }

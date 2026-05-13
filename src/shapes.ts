@@ -66,8 +66,26 @@ export function getHexagonEdges(
   return edges
 }
 
-export function getCollisionUpdate(ball: AnimatedPoint, edges: Line[], collisionRadius: number): boolean {
-  let didUpdate: boolean = false
+export function getCollisionUpdate(
+  ball: AnimatedPoint,
+  edges: Line[],
+  collisionRadius: number,
+): {
+  x: float,
+  y: float,
+  vx: float,
+  vy: float,
+  nx: float,
+  ny: float,
+} | null {
+  let collisionData: {
+    x: float,
+    y: float,
+    vx: float,
+    vy: float,
+    nx: float,
+    ny: float,
+  } | null = null
   for (const edge of edges) {
     const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
 
@@ -97,11 +115,14 @@ export function getCollisionUpdate(ball: AnimatedPoint, edges: Line[], collision
       ball.vx -= 2 * vDotN * nx
       ball.vy -= 2 * vDotN * ny
 
-      didUpdate = true
+      collisionData = {
+        nx,
+        ny,
+      }
       break
     }
   }
-  return didUpdate
+  return collisionData
 }
 
 
