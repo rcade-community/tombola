@@ -1,0 +1,18 @@
+{
+  "$schema": "https://rcade.dev/manifest.schema.json",
+  "name": "tombola",
+  "display_name": "Tom!bo!la!",
+  "description": "Recreation of a sampler from the OP1",
+  "visibility": "public",
+  "authors": [
+    {
+      "display_name": "tonecity"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@rcade/input-classic",
+      "version": "1.0.0"
+    }
+  ]
+}
