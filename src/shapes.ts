@@ -88,11 +88,6 @@ export function getCollisionUpdate(
   } | null = null
   for (const edge of edges) {
     const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
-
-    if (!closestPoint) {
-      continue
-    }
-
     const dist = mathHelpers.getDist(ball, closestPoint)
 
     if (dist < collisionRadius) {

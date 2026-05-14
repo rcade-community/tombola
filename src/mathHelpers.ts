@@ -26,15 +26,12 @@ export function getClosestPointOnLine(pt: Point, l: Line): Point | null {
     y: l.y1 - l.y0,
   }
 
-  const t = getDotProduct(vecToPoint, vecOfLine) / (getNorm(vecOfLine)**2)
+  let t = getDotProduct(vecToPoint, vecOfLine) / (getNorm(vecOfLine)**2)
+  t = Math.max(0, Math.min(1, t))
 
-  if (t >= 0 && t <= 1) {
-    return {
-      x: l.x0 + t * (l.x1 - l.x0),
-      y: l.y0 + t * (l.y1 - l.y0),
-    }
-  } else {
-    return null
+  return {
+    x: l.x0 + t * (l.x1 - l.x0),
+    y: l.y0 + t * (l.y1 - l.y0),
   }
 }
 
