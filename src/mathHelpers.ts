@@ -15,7 +15,7 @@ export function getDotProduct(a: Point, b: Point) {
   return a.x * b.x + a.y * b.y
 }
 
-export function getClosestPointOnLine(pt: Point, l: Line): Point | null {
+export function getClosestPointOnLine(pt: Point, l: Line): Point {
   const vecToPoint: Point = {
     x: pt.x - l.x0,
     y: pt.y - l.y0,
