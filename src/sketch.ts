@@ -216,7 +216,7 @@ const sketch = (p: p5) => {
 
           if (gameMode === GameMode.PLAY) {
             spinRate += stepDelta * spinRateConversionRatio * 0.01
-            spinRate = Math.max(0, Math.min(maxSpinRateMagnitude, spinRate))
+            spinRate = Math.max(-maxSpinRateMagnitude, Math.min(maxSpinRateMagnitude, spinRate))
           } else {
             spinRateConversionRatio += stepDelta / P1_SPINNER.step_resolution * 0.01
           }
