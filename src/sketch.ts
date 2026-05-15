@@ -4,7 +4,7 @@ import * as spinners from "@rcade/plugin-input-spinners";
 import * as mathHelpers from './mathHelpers';
 import * as shapes from './shapes';
 import * as sound from './sound';
-import { PitchType, AnimatedPoint } from './types';
+import { PitchType, Ball } from './types';
 import { NoteObject, midiToNoteObject, midiToHz } from "pitch-utils"
 
 const P1_SPINNER = spinners.PLAYER_1.SPINNER
@@ -23,7 +23,7 @@ enum GameMode {
 const sketch = (p: p5) => {
     let cx: number;
     let cy: number;
-    let balls: AnimatedPoint[];
+    let balls: Ball[];
     let gravity: number
     let gameStarted = false;
     let hexagonRotation = 0
@@ -101,11 +101,11 @@ const sketch = (p: p5) => {
 
         // Handle ball movement
         for (const b of balls) {
-          b.px = b.x
-          b.py = b.y
+          b.pp.x = b.p.x
+          b.pp.y = b.p.y
 
           // Check for collisions
-          const collisionUpdate = shapes.getCollisionUpdate(b, edges, COLLISION_RADIUS)
+          const collisionUpdate = shapes.getCollisionUpdate(p, b, edges, COLLISION_RADIUS)
           if (collisionUpdate) {
             const normNormal = mathHelpers.getNorm({ x: b.vx, y: b.vy })
             // sound.genChord(p, b, t, normNormal, currentRoot)
@@ -115,13 +115,13 @@ const sketch = (p: p5) => {
             // sound.playSound(midiToHz(fifthNote), normNormal)
           } else {
             b.vy += gravity * 0.005
-            b.x = b.px + b.vx
-            b.y = b.py + b.vy
+            b.p.x = b.pp.x + b.vx
+            b.p.y = b.pp.y + b.vy
           }
 
         }
         // Remove offscreen balls
-        balls = balls.filter(pt => pt.x > 0 && pt.x < WIDTH && pt.y > 0 && pt.y < HEIGHT)
+        balls = balls.filter(pt => pt.p.x > 0 && pt.p.x < WIDTH && pt.p.y > 0 && pt.p.y < HEIGHT)
 
         // Add new balls
         if (PLAYER_2.B && !P2B_WAS_PRESSED) {
@@ -136,10 +136,14 @@ const sketch = (p: p5) => {
           }
 
           balls.push({
-            x: cx,
-            y: cy,
-            px: cx,
-            py: cy,
+            p: {
+              x: cx,
+              y: cy,
+            },
+            pp: {
+              x: cx,
+              y: cy,
+            },
             vx: (Math.random() * 2 - 1) * 0.1,
             vy: -1 * Math.random() * 0.1,
             pitchType,

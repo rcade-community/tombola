@@ -7,6 +7,10 @@ export function getDist(a: Point, b: Point) {
   )
 }
 
+export function getLineLength(l: Line) {
+  return getDist(l.p0, l.p1)
+}
+
 export function getNorm(x: Point) {
   return getDist(x, { x: 0, y: 0 })
 }
@@ -17,21 +21,22 @@ export function getDotProduct(a: Point, b: Point) {
 
 export function getClosestPointOnLine(pt: Point, l: Line): Point {
   const vecToPoint: Point = {
-    x: pt.x - l.x0,
-    y: pt.y - l.y0,
+    x: pt.x - l.p0.x,
+    y: pt.y - l.p0.y,
   }
 
-  const vecOfLine: Point = {
-    x: l.x1 - l.x0,
-    y: l.y1 - l.y0,
+  const lineLength = getLineLength(l)
+  const lineDirection: Point = {
+    x: (l.p1.x - l.p0.x) / lineLength,
+    y: (l.p1.y - l.p0.y) / lineLength,
   }
 
-  let t = getDotProduct(vecToPoint, vecOfLine) / (getNorm(vecOfLine)**2)
-  t = Math.max(0, Math.min(1, t))
+  let projectionDistance = getDotProduct(vecToPoint, lineDirection);
+  projectionDistance = Math.max(0, Math.min(lineLength, projectionDistance))
 
   return {
-    x: l.x0 + t * (l.x1 - l.x0),
-    y: l.y0 + t * (l.y1 - l.y0),
+    x: l.p0.x + projectionDistance * lineDirection.x,
+    y: l.p0.y + projectionDistance * lineDirection.y,
   }
 }
 

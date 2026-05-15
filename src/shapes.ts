@@ -1,6 +1,6 @@
 import p5 from "p5";
 import * as mathHelpers from './mathHelpers';
-import { Point, AnimatedPoint, Line } from './types';
+import { Point, Ball, Line } from './types';
 
 export function generateHexagonPoints(
   cx: number,
@@ -56,10 +56,14 @@ export function getHexagonEdges(
     const mody = Math.sin(angle) * edgeLength / 2
 
     edges.push({
-      x0: curCx - modx,
-      y0: curCy - mody,
-      x1: curCx + modx,
-      y1: curCy + mody,
+      p0: {
+        x: curCx - modx,
+        y: curCy - mody,
+      },
+      p1: {
+        x: curCx + modx,
+        y: curCy + mody,
+      },
     })
   }
 
@@ -67,7 +71,8 @@ export function getHexagonEdges(
 }
 
 export function getCollisionUpdate(
-  ball: AnimatedPoint,
+  p: p5,
+  ball: Ball,
   edges: Line[],
   collisionRadius: number,
 ): {
@@ -79,19 +84,25 @@ export function getCollisionUpdate(
     ny: number,
   } | null = null
   for (const edge of edges) {
-    const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
-    const dist = mathHelpers.getDist(ball, closestPoint)
+    // TODO: handle ball.p AND ball.pp together
+    const closestPoint = mathHelpers.getClosestPointOnLine(ball.p, edge)
+
+    p.noStroke()
+    p.fill(255, 0, 0)
+    p.ellipse(closestPoint.x, closestPoint.y, 2, 2)
+
+    const dist = mathHelpers.getDist(ball.p, closestPoint)
 
     if (dist < collisionRadius) {
       // Normal vector
-      const nx = (ball.x - closestPoint.x) / dist
-      const ny = (ball.y - closestPoint.y) / dist
+      const nx = (ball.p.x - closestPoint.x) / dist
+      const ny = (ball.p.y - closestPoint.y) / dist
 
       const overlap = collisionRadius - dist
 
       // New coordinates
-      ball.x += nx * overlap
-      ball.y += ny * overlap
+      ball.p.x += nx * overlap
+      ball.p.y += ny * overlap
 
       // Project velocity vector on to normal, to help get new velocity
       const vDotN = ball.vx * nx + ball.vy * ny
@@ -119,18 +130,18 @@ export function drawLines(p: p5, hexColor: number[], lines: Line[]) {
   }
   p.stroke(hexColor[0], hexColor[1], hexColor[2])
   for (const line of lines) {
-    p.line(line.x0, line.y0, line.x1, line.y1)
+    p.line(line.p0.x, line.p0.y, line.p1.x, line.p1.y)
   }
 
 }
 
-export function drawBalls(p: p5, hexColor: number[], balls: Point[]) {
+export function drawBalls(p: p5, hexColor: number[], balls: Ball[]) {
   if (hexColor.length !== 3) {
     throw new Error("hexColor vec must have length 3")
   }
   p.noStroke()
   p.fill(hexColor[0], hexColor[1], hexColor[2])
   for (const b of balls) {
-    p.ellipse(b.x, b.y, 2, 2)
+    p.ellipse(b.p.x, b.p.y, 2, 2)
   }
 }
