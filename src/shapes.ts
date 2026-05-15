@@ -71,20 +71,12 @@ export function getCollisionUpdate(
   edges: Line[],
   collisionRadius: number,
 ): {
-  x: float,
-  y: float,
-  vx: float,
-  vy: float,
-  nx: float,
-  ny: float,
+  nx: number,
+  ny: number,
 } | null {
   let collisionData: {
-    x: float,
-    y: float,
-    vx: float,
-    vy: float,
-    nx: float,
-    ny: float,
+    nx: number,
+    ny: number,
   } | null = null
   for (const edge of edges) {
     const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
@@ -121,7 +113,7 @@ export function getCollisionUpdate(
 }
 
 
-export function drawLines(p: p5, hexColor: float[], lines: Line[]) {
+export function drawLines(p: p5, hexColor: number[], lines: Line[]) {
   if (hexColor.length !== 3) {
     throw new Error("hexColor vec must have length 3")
   }
@@ -132,7 +124,7 @@ export function drawLines(p: p5, hexColor: float[], lines: Line[]) {
 
 }
 
-export function drawBalls(p: p5, hexColor: float[], balls: Point[]) {
+export function drawBalls(p: p5, hexColor: number[], balls: Point[]) {
   if (hexColor.length !== 3) {
     throw new Error("hexColor vec must have length 3")
   }
