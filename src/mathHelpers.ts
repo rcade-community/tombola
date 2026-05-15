@@ -1,4 +1,4 @@
-import { Point, AnimatedPoint, Line } from './types';
+import { Point, Line } from './types';
 
 export function getDist(a: Point, b: Point) {
   return Math.sqrt(
@@ -21,7 +21,7 @@ export function getClosestPointOnLine(pt: Point, l: Line): Point {
     y: pt.y - l.y0,
   }
 
-  const vecOfLine: Line = {
+  const vecOfLine: Point = {
     x: l.x1 - l.x0,
     y: l.y1 - l.y0,
   }

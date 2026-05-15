@@ -4,8 +4,8 @@ import * as spinners from "@rcade/plugin-input-spinners";
 import * as mathHelpers from './mathHelpers';
 import * as shapes from './shapes';
 import * as sound from './sound';
-import { PitchType, Point, AnimatedPoint, Line } from './types';
-import { namedNoteToHz, semitonesToHz, semitonesToNoteName, midiToNoteObject, midiToHz } from "pitch-utils"
+import { PitchType, AnimatedPoint } from './types';
+import { NoteObject, midiToNoteObject, midiToHz } from "pitch-utils"
 
 const P1_SPINNER = spinners.PLAYER_1.SPINNER
 const P2_SPINNER = spinners.PLAYER_2.SPINNER
@@ -15,20 +15,6 @@ const WIDTH = 336;
 const HEIGHT = 262;
 const COLLISION_RADIUS = 5 // 1.5
 
-function showStartScreen() {
-  // Show start screen
-  p.fill(255);
-  p.textSize(18);
-  p.textAlign(p.CENTER, p.CENTER);
-  p.text("Press 1P START", WIDTH / 2, HEIGHT / 2);
-  p.textSize(12);
-  p.text("Use D-PAD to move", WIDTH / 2, HEIGHT / 2 + 30);
-
-  if (SYSTEM.ONE_PLAYER) {
-      gameStarted = true;
-  }
-}
-
 enum GameMode {
   PLAY,
   ADJ,
@@ -37,7 +23,6 @@ enum GameMode {
 const sketch = (p: p5) => {
     let cx: number;
     let cy: number;
-    let hexagonPoints: Point[];
     let balls: AnimatedPoint[];
     let gravity: number
     let gameStarted = false;
@@ -65,7 +50,6 @@ const sketch = (p: p5) => {
 
     let rootNote = 60
     let thirdNote = 64
-    let fifthNote = 67
 
     p.setup = () => {
         p.createCanvas(WIDTH, HEIGHT);
@@ -121,7 +105,6 @@ const sketch = (p: p5) => {
           b.py = b.y
 
           // Check for collisions
-          let hasCollision = false
           const collisionUpdate = shapes.getCollisionUpdate(b, edges, COLLISION_RADIUS)
           if (collisionUpdate) {
             const normNormal = mathHelpers.getNorm({ x: b.vx, y: b.vy })
@@ -175,14 +158,14 @@ const sketch = (p: p5) => {
           rootNote -= 1
         }
         if (PLAYER_1.DPAD.right && !P1RIGHT_WAS_PRESSED) {
-          currentRoot = sound.getRootCircleOfFifths(currentRoot, 1)
+          currentRoot = sound.getRootCircleOfFifths(currentRoot, 'up')
           // thirdNote += 1
           // fifthNote += 1
           pentatonic_p1x = (pentatonic_p1x + 1) % 5
           rootNote += pentatonic_intervals[pentatonic_p1x]
         }
         if (PLAYER_1.DPAD.left && !P1LEFT_WAS_PRESSED) {
-          currentRoot = sound.getRootCircleOfFifths(currentRoot, -1)
+          currentRoot = sound.getRootCircleOfFifths(currentRoot, 'down')
           // thirdNote -= 1
           // fifthNote -= 1
           rootNote -= pentatonic_intervals[pentatonic_p1x]
@@ -239,7 +222,7 @@ const sketch = (p: p5) => {
           p.textSize(10);
           p.text(`t: ${t}`, 10, 10);
 
-          const asStr = (x) => `${x['note']}${x['octave']}`
+          const asStr = (x: NoteObject) => `${x['note']}${x['octave']}`
 
           let spacer = 25
           for (const [label, value] of [
