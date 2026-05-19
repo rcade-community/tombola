@@ -1,5 +1,5 @@
 import p5 from "p5";
-import { PLAYER_1, PLAYER_2, SYSTEM } from "@rcade/plugin-input-classic";
+import * as input from "@rcade/plugin-input-classic";
 import * as spinners from "@rcade/plugin-input-spinners";
 import * as mathHelpers from './mathHelpers';
 import * as shapes from './shapes';
@@ -8,6 +8,7 @@ import * as debug from './debug';
 import { PitchType, Ball, Polygon } from './types';
 import { NoteObject, midiToNoteObject, midiToHz } from "pitch-utils"
 
+const { PLAYER_1, PLAYER_2, SYSTEM } = input
 const P1_SPINNER = spinners.PLAYER_1.SPINNER
 const P2_SPINNER = spinners.PLAYER_2.SPINNER
 
@@ -70,11 +71,7 @@ const sketch = (p: p5) => {
 
     p.draw = () => {
         if (paused) {
-          if (PLAYER_1.A) {
-            paused = false
-          } else {
-            return
-          }
+          return
         }
 
         p.background(26, 26, 46);
@@ -120,6 +117,7 @@ const sketch = (p: p5) => {
 
             if (PLAYER_1.B) {
               paused = true
+              input.once('press', { key: 'A', player: 1 }, () => paused = false)
             }
           }
 
