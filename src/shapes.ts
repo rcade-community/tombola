@@ -1,41 +1,44 @@
 import p5 from "p5";
 import * as mathHelpers from './mathHelpers';
-import { Point, Ball, Line } from './types';
+import { Ball, AnimatedPoint, AnimatedLine, Polygon } from './types';
 import * as debug from './debug';
 
-export function generateHexagonPoints(
-  cx: number,
-  cy: number,
-  r: number,
-  theta0: number,
-): Point[] {
-  const points: Point[] = []
-  for (let i = 0; i < 6; i += 1) {
-    const theta = theta0 + i * Math.PI / 3
-    const x = r * Math.cos(theta) + cx
-    const y = r * Math.sin(theta) + cy
-
-    points.push({ x, y })
+export function updatePoint(
+  p: AnimatedPoint,
+  x: number,
+  y: number
+): void {
+  if ('_' in p) {
+    p._.x = p.x
+    p._.y = p.y
   }
-  return points
+  p.x = x
+  p.y = y
 }
 
-export function getHexagonEdges(
-  vertices: Point[],
-  modAngle: number,
-) {
-  if (vertices.length != 6) {
-    throw new Error("Vertices must have length 6")
+export function updatePolygon(
+  ngon: Polygon,
+  rotation: number,
+  edgeRotation: number,
+): void {
+  const { n, cx, cy, r, points, edges } = ngon
+
+  // update base point locations
+  for (let i = 0; i < n; i += 1) {
+    points[i] = points[i] || { x: 0, y: 0 }
+    const theta = rotation + i * Math.PI / 3
+    points[i].x = r * Math.cos(theta) + cx
+    points[i].y = r * Math.sin(theta) + cy
   }
 
-  const edgeLength = mathHelpers.getDist(vertices[0], vertices[1])
+  const edgeLength = mathHelpers.getDist(points[0], points[1])
 
   // Derive information from points...
   const centerPoints = []
   const edgeAngles = []
   for (let i = 0; i < 6; i++) {
-    const v0 = vertices[i]
-    const v1 = vertices[(i + 1) % 6]
+    const v0 = points[i]
+    const v1 = points[(i + 1) % 6]
 
     centerPoints.push({
       x: (v0.x + v1.x) / 2,
@@ -47,34 +50,27 @@ export function getHexagonEdges(
   }
 
   // Modify and build final edges...
-  const edges: Line[] = []
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < n; i++) {
     const curCx = centerPoints[i].x
     const curCy = centerPoints[i].y
-    const angle = edgeAngles[i] + modAngle
+    const angle = edgeAngles[i] + edgeRotation
 
     const modx = Math.cos(angle) * edgeLength / 2
     const mody = Math.sin(angle) * edgeLength / 2
 
-    edges.push({
-      p0: {
-        x: curCx - modx,
-        y: curCy - mody,
-      },
-      p1: {
-        x: curCx + modx,
-        y: curCy + mody,
-      },
-    })
+    edges[i] = edges[i] || {
+      p0: { x: 0, y: 0, _: { x: 0, y: 0 } },
+      p1: { x: 0, y: 0, _: { x: 0, y: 0 } },
+    }
+    updatePoint(edges[i].p0, curCx - modx, curCy - mody)
+    updatePoint(edges[i].p1, curCx + modx, curCy + mody)
   }
-
-  return edges
 }
 
 export function getCollisionUpdate(
   p: p5,
   ball: Ball,
-  edges: Line[],
+  edges: AnimatedLine[],
   collisionRadius: number,
 ): {
   nx: number,
@@ -85,8 +81,13 @@ export function getCollisionUpdate(
     ny: number,
   } | null = null
   for (const edge of edges) {
-    // TODO: handle ball AND ball._ together
+
     const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
+    // const pointPos = mathHelpers.getDist(closestPoint, edge.p0) / mathHelpers.getDist(edge.p1, edge.p0)
+    //
+    // const p0V = mathHelpers.getVelocity(edge.p0)
+    // const p1V = mathHelpers.getVelocity(edge.p1)
+    // const pointV = mathHelpers.lerp(p0V, p1V, pointPos)
 
     const dist = mathHelpers.getDist(ball, closestPoint)
 
@@ -107,13 +108,20 @@ export function getCollisionUpdate(
         continue
       }
 
-      const oldVx = ball.vx
-      const oldVy = ball.vy
+      const oldV = {
+        x: ball.v.x,
+        y: ball.v.y,
+      }
 
       ball.v.x -= 2 * vDotN * nx
       ball.v.y -= 2 * vDotN * ny
 
-      debug.drawCollision(p, ball, edge, closestPoint, nx, ny, oldVx, oldVy)
+      debug.drawCollision(p, ball, edge, closestPoint, nx, ny, oldV)
+
+      // debug.drawCollision(p, ball, edge, closestPoint, nx, ny, oldV, pointPos, pointV, p0V, p1V)
+      //
+      // ball.v.x += pointV.x * 0.1
+      // ball.v.y += pointV.y * 0.1
 
       collisionData = {
         nx,
@@ -126,7 +134,7 @@ export function getCollisionUpdate(
 }
 
 
-export function drawLines(p: p5, hexColor: number[], lines: Line[]) {
+export function drawLines(p: p5, hexColor: number[], lines: AnimatedLine[]) {
   if (hexColor.length !== 3) {
     throw new Error("hexColor vec must have length 3")
   }

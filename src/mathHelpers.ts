@@ -1,4 +1,4 @@
-import { Point, Line } from './types';
+import { Point, AnimatedPoint, Line } from './types';
 
 export function getDist(a: Point, b: Point) {
   return Math.sqrt(
@@ -17,6 +17,22 @@ export function getNorm(x: Point) {
 
 export function getDotProduct(a: Point, b: Point) {
   return a.x * b.x + a.y * b.y
+}
+
+export function lerp(a: Point, b: Point, t: number) {
+  return {
+    x: a.x + t * (b.x - a.x),
+    y: a.y + t * (b.y - a.y),
+  }
+}
+
+export function getVelocity(p: AnimatedPoint): Point {
+  const v = {
+    x: p.x - p._.x,
+    y: p.y - p._.y,
+  }
+  console.log(getNorm(v))
+  return v
 }
 
 export function getClosestPointOnLine(pt: Point, l: Line): Point {

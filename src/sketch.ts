@@ -5,7 +5,7 @@ import * as mathHelpers from './mathHelpers';
 import * as shapes from './shapes';
 import * as sound from './sound';
 import * as debug from './debug';
-import { PitchType, Ball } from './types';
+import { PitchType, Ball, Polygon } from './types';
 import { NoteObject, midiToNoteObject, midiToHz } from "pitch-utils"
 
 const P1_SPINNER = spinners.PLAYER_1.SPINNER
@@ -22,8 +22,7 @@ enum GameMode {
 }
 
 const sketch = (p: p5) => {
-    let cx: number;
-    let cy: number;
+    let hexagon: Polygon
     let balls: Ball[];
     let gravity: number
     let gameStarted = false;
@@ -54,10 +53,17 @@ const sketch = (p: p5) => {
 
     p.setup = () => {
         p.createCanvas(WIDTH, HEIGHT);
-        cx = WIDTH / 2;
-        cy = HEIGHT / 2;
+        hexagon = {
+            n: 6,
+            cx: WIDTH / 2,
+            cy: HEIGHT / 2,
+            r: 60,
+            points: [],
+            edges: [],
+        }
         gravity = 4.5
         balls = []
+        console.log(hexagon)
     };
 
     let paused = false
@@ -93,37 +99,28 @@ const sketch = (p: p5) => {
         hexagonRotation += Math.PI * spinRate
 
         // Draw the hexagon
-        const hexagonPoints = shapes.generateHexagonPoints(
-          WIDTH / 2,
-          HEIGHT / 2,
-          60,  // radius
-          hexagonRotation,
-        )
-        const edges = shapes.getHexagonEdges(
-          hexagonPoints,
-          hexagonEdgeRotation,
-        )
+        shapes.updatePolygon(hexagon, hexagonRotation, hexagonEdgeRotation)
 
         // Handle ball movement
         for (const b of balls) {
-          b._.x = b.x
-          b._.y = b.y
           b.v.y += gravity * 0.005
-          b.x = b._.x + b.v.x
-          b.y = b._.y + b.v.y
+          shapes.updatePoint(b, b.x + b.v.x, b.y + b.v.y)
 
           debug.drawBall(p, b, COLLISION_RADIUS)
 
           // Check for collisions
-          const collisionUpdate = shapes.getCollisionUpdate(p, b, edges, COLLISION_RADIUS)
+          const collisionUpdate = shapes.getCollisionUpdate(p, b, hexagon.edges, COLLISION_RADIUS)
           if (collisionUpdate) {
-            paused = true
             const normNormal = mathHelpers.getNorm(b.v)
             // sound.genChord(p, b, t, normNormal, currentRoot)
 
             sound.playSound(midiToHz(rootNote), normNormal)
             sound.playSound(midiToHz(thirdNote), normNormal)
             // sound.playSound(midiToHz(fifthNote), normNormal)
+
+            if (PLAYER_1.B) {
+              paused = true
+            }
           }
 
         }
@@ -143,11 +140,11 @@ const sketch = (p: p5) => {
           }
 
           balls.push({
-            x: cx,
-            y: cy,
+            x: hexagon.cx,
+            y: hexagon.cy,
             _: {
-              x: cx,
-              y: cy,
+              x: hexagon.cx,
+              y: hexagon.cy,
             },
             v: {
               x: (Math.random() * 2 - 1) * 0.1,
@@ -157,8 +154,6 @@ const sketch = (p: p5) => {
           })
         }
         P2B_WAS_PRESSED = PLAYER_2.B
-
-
 
         if (PLAYER_1.DPAD.up && !P1UP_WAS_PRESSED) {
           currentRoot = sound.getRootChromatic(currentRoot, 1)
@@ -227,11 +222,18 @@ const sketch = (p: p5) => {
 
         }
 
-        shapes.drawLines(p, [0, 255, 0], edges)
+        shapes.drawLines(p, [0, 255, 0], hexagon.edges)
         shapes.drawBalls(p, [255, 255, 255], balls)
 
+        p.textSize(10);
+        if (paused) {
+          p.text('press P1A to continue', 10, HEIGHT - 10)
+        } else if (PLAYER_1.B) {
+          p.text('pausing on next collision', 10, HEIGHT - 10)
+        } else {
+          p.text('hold P1B to pause on next collision', 10, HEIGHT - 10)
+        }
         if (gameMode === GameMode.ADJ) {
-          p.textSize(10);
 
           const asStr = (x: NoteObject) => `${x['note']}${x['octave']}`
 
