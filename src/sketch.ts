@@ -4,6 +4,7 @@ import * as spinners from "@rcade/plugin-input-spinners";
 import * as mathHelpers from './mathHelpers';
 import * as shapes from './shapes';
 import * as sound from './sound';
+import * as debug from './debug';
 import { PitchType, Ball } from './types';
 import { NoteObject, midiToNoteObject, midiToHz } from "pitch-utils"
 
@@ -59,9 +60,17 @@ const sketch = (p: p5) => {
         balls = []
     };
 
-    let t = 0
-    const deltaT = 1
+    let paused = false
+
     p.draw = () => {
+        if (paused) {
+          if (PLAYER_1.A) {
+            paused = false
+          } else {
+            return
+          }
+        }
+
         p.background(26, 26, 46);
 
         if (SYSTEM.ONE_PLAYER) {
@@ -94,29 +103,27 @@ const sketch = (p: p5) => {
           hexagonPoints,
           hexagonEdgeRotation,
         )
-        shapes.drawLines(p, [0, 255, 0], edges)
-
-        // Draw the balls
-        shapes.drawBalls(p, [255, 255, 255], balls)
 
         // Handle ball movement
         for (const b of balls) {
           b._.x = b.x
           b._.y = b.y
+          b.v.y += gravity * 0.005
+          b.x = b._.x + b.v.x
+          b.y = b._.y + b.v.y
+
+          debug.drawBall(p, b, COLLISION_RADIUS)
 
           // Check for collisions
           const collisionUpdate = shapes.getCollisionUpdate(p, b, edges, COLLISION_RADIUS)
           if (collisionUpdate) {
+            paused = true
             const normNormal = mathHelpers.getNorm(b.v)
             // sound.genChord(p, b, t, normNormal, currentRoot)
 
             sound.playSound(midiToHz(rootNote), normNormal)
             sound.playSound(midiToHz(thirdNote), normNormal)
             // sound.playSound(midiToHz(fifthNote), normNormal)
-          } else {
-            b.v.y += gravity * 0.005
-            b.x = b._.x + b.v.x
-            b.y = b._.y + b.v.y
           }
 
         }
@@ -220,11 +227,11 @@ const sketch = (p: p5) => {
 
         }
 
-        t += deltaT;
+        shapes.drawLines(p, [0, 255, 0], edges)
+        shapes.drawBalls(p, [255, 255, 255], balls)
 
         if (gameMode === GameMode.ADJ) {
           p.textSize(10);
-          p.text(`t: ${t}`, 10, 10);
 
           const asStr = (x: NoteObject) => `${x['note']}${x['octave']}`
 

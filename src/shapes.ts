@@ -1,6 +1,7 @@
 import p5 from "p5";
 import * as mathHelpers from './mathHelpers';
 import { Point, Ball, Line } from './types';
+import * as debug from './debug';
 
 export function generateHexagonPoints(
   cx: number,
@@ -87,10 +88,6 @@ export function getCollisionUpdate(
     // TODO: handle ball AND ball._ together
     const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
 
-    p.noStroke()
-    p.fill(255, 0, 0)
-    p.ellipse(closestPoint.x, closestPoint.y, 2, 2)
-
     const dist = mathHelpers.getDist(ball, closestPoint)
 
     if (dist < collisionRadius) {
@@ -110,8 +107,13 @@ export function getCollisionUpdate(
         continue
       }
 
+      const oldVx = ball.vx
+      const oldVy = ball.vy
+
       ball.v.x -= 2 * vDotN * nx
       ball.v.y -= 2 * vDotN * ny
+
+      debug.drawCollision(p, ball, edge, closestPoint, nx, ny, oldVx, oldVy)
 
       collisionData = {
         nx,
