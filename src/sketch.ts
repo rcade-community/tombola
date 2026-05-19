@@ -101,27 +101,27 @@ const sketch = (p: p5) => {
 
         // Handle ball movement
         for (const b of balls) {
-          b.pp.x = b.p.x
-          b.pp.y = b.p.y
+          b._.x = b.x
+          b._.y = b.y
 
           // Check for collisions
           const collisionUpdate = shapes.getCollisionUpdate(p, b, edges, COLLISION_RADIUS)
           if (collisionUpdate) {
-            const normNormal = mathHelpers.getNorm({ x: b.vx, y: b.vy })
+            const normNormal = mathHelpers.getNorm(b.v)
             // sound.genChord(p, b, t, normNormal, currentRoot)
 
             sound.playSound(midiToHz(rootNote), normNormal)
             sound.playSound(midiToHz(thirdNote), normNormal)
             // sound.playSound(midiToHz(fifthNote), normNormal)
           } else {
-            b.vy += gravity * 0.005
-            b.p.x = b.pp.x + b.vx
-            b.p.y = b.pp.y + b.vy
+            b.v.y += gravity * 0.005
+            b.x = b._.x + b.v.x
+            b.y = b._.y + b.v.y
           }
 
         }
         // Remove offscreen balls
-        balls = balls.filter(pt => pt.p.x > 0 && pt.p.x < WIDTH && pt.p.y > 0 && pt.p.y < HEIGHT)
+        balls = balls.filter(pt => pt.x > 0 && pt.x < WIDTH && pt.y > 0 && pt.y < HEIGHT)
 
         // Add new balls
         if (PLAYER_2.B && !P2B_WAS_PRESSED) {
@@ -136,16 +136,16 @@ const sketch = (p: p5) => {
           }
 
           balls.push({
-            p: {
+            x: cx,
+            y: cy,
+            _: {
               x: cx,
               y: cy,
             },
-            pp: {
-              x: cx,
-              y: cy,
+            v: {
+              x: (Math.random() * 2 - 1) * 0.1,
+              y: -1 * Math.random() * 0.1,
             },
-            vx: (Math.random() * 2 - 1) * 0.1,
-            vy: -1 * Math.random() * 0.1,
             pitchType,
           })
         }

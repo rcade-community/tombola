@@ -10,17 +10,16 @@ export type Point = {
 }
 
 export type AnimatedPoint = {
-  p: Point,
-  pp: Point,
-  vx: number,
-  vy: number,
+  x: number
+  y: number
+  _: Point,
 }
 
 export type Ball = {
-  p: Point,
-  pp: Point,
-  vx: number,
-  vy: number,
+  x: number
+  y: number
+  _: Point,
+  v: Point,
   pitchType: PitchType,
 }
 
@@ -30,6 +29,6 @@ export type Line = {
 }
 
 export type AnimatedLine = {
-  l: Line,
-  pl: Line,
+  p0: AnimatedPoint,
+  p1: AnimatedPoint,
 }

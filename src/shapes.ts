@@ -84,34 +84,34 @@ export function getCollisionUpdate(
     ny: number,
   } | null = null
   for (const edge of edges) {
-    // TODO: handle ball.p AND ball.pp together
-    const closestPoint = mathHelpers.getClosestPointOnLine(ball.p, edge)
+    // TODO: handle ball AND ball._ together
+    const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
 
     p.noStroke()
     p.fill(255, 0, 0)
     p.ellipse(closestPoint.x, closestPoint.y, 2, 2)
 
-    const dist = mathHelpers.getDist(ball.p, closestPoint)
+    const dist = mathHelpers.getDist(ball, closestPoint)
 
     if (dist < collisionRadius) {
       // Normal vector
-      const nx = (ball.p.x - closestPoint.x) / dist
-      const ny = (ball.p.y - closestPoint.y) / dist
+      const nx = (ball.x - closestPoint.x) / dist
+      const ny = (ball.y - closestPoint.y) / dist
 
       const overlap = collisionRadius - dist
 
       // New coordinates
-      ball.p.x += nx * overlap
-      ball.p.y += ny * overlap
+      ball.x += nx * overlap
+      ball.y += ny * overlap
 
       // Project velocity vector on to normal, to help get new velocity
-      const vDotN = ball.vx * nx + ball.vy * ny
+      const vDotN = ball.v.x * nx + ball.v.y * ny
       if (vDotN > 0) {
         continue
       }
 
-      ball.vx -= 2 * vDotN * nx
-      ball.vy -= 2 * vDotN * ny
+      ball.v.x -= 2 * vDotN * nx
+      ball.v.y -= 2 * vDotN * ny
 
       collisionData = {
         nx,
@@ -142,6 +142,6 @@ export function drawBalls(p: p5, hexColor: number[], balls: Ball[]) {
   p.noStroke()
   p.fill(hexColor[0], hexColor[1], hexColor[2])
   for (const b of balls) {
-    p.ellipse(b.p.x, b.p.y, 2, 2)
+    p.ellipse(b.x, b.y, 2, 2)
   }
 }
