@@ -72,14 +72,8 @@ export function getCollisionUpdate(
   ball: Ball,
   edges: AnimatedLine[],
   collisionRadius: number,
-): {
-  nx: number,
-  ny: number,
-} | null {
-  let collisionData: {
-    nx: number,
-    ny: number,
-  } | null = null
+): boolean {
+  let didCollide = false
   for (const edge of edges) {
 
     const closestPoint = mathHelpers.getClosestPointOnLine(ball, edge)
@@ -123,14 +117,10 @@ export function getCollisionUpdate(
       // ball.v.x += pointV.x * 0.1
       // ball.v.y += pointV.y * 0.1
 
-      collisionData = {
-        nx,
-        ny,
-      }
-      break
+      didCollide = true
     }
   }
-  return collisionData
+  return didCollide
 }
 
 
