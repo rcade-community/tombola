@@ -14,9 +14,10 @@ export function drawBall(p: p5, ball: Ball, collisionRadius: number) {
 	p.ellipse(ball.x, ball.y, collisionRadius * 2, collisionRadius * 2)
 }
 
-function drawVectorAngle(p: p5, point: Point, vec: Point, len?: number) {
-	const scale = (len || 40) / mathHelpers.getNorm(vec)
-	p.line(point.x, point.y, point.x + vec.x * scale, point.y + vec.y * scale)
+function drawVectorAngle(p: p5, origin: Point, vec: Point) {
+	const mag = mathHelpers.getNorm(vec)
+	const scale = Math.max(20 * mag, 10)
+	p.line(origin.x, origin.y, origin.x + vec.x * scale, origin.y + vec.y * scale)
 }
 
 export function drawCollision(
@@ -27,10 +28,8 @@ export function drawCollision(
 	nx: number,
 	ny: number,
 	oldV: Point,
-	pointPos: number,
-	pointV: Point,
-	p0V: Point,
-	p1V: Point,
+	// pointPos: number,
+	// pointV: Point,
 ) {
 	p.strokeWeight(0.5)
 	p.noFill()
@@ -38,16 +37,16 @@ export function drawCollision(
 	p.stroke(0, 128, 0)
 	p.line(closestPoint.x, closestPoint.y, closestPoint.x + nx * 20, closestPoint.y + ny * 20)
 
-	const pointCoords = mathHelpers.lerp(edge.p0, edge.p1, pointPos)
-	p.ellipse(pointCoords.x, pointCoords.y, 5, 5)
+	// const pointCoords = mathHelpers.lerp(edge.p0, edge.p1, pointPos)
+	// p.ellipse(pointCoords.x, pointCoords.y, 5, 5)
 
-	// drawVectorAngle(p, edge.p0, p0V, 30)
-	// drawVectorAngle(p, edge.p1, p1V, 30)
-	// drawVectorAngle(p, closestPoint, pointV, 40)
+	// drawVectorAngle(p, edge.p0, p0V)
+	// drawVectorAngle(p, edge.p1, p1V)
+	// drawVectorAngle(p, closestPoint, pointV)
 
 	p.stroke(0, 255, 255)
-	drawVectorAngle(p, ball, oldV, 40)
+	drawVectorAngle(p, ball, oldV)
 
 	p.stroke(255, 0, 0)
-	drawVectorAngle(p, ball, ball.v, 40)
+	drawVectorAngle(p, ball, ball.v)
 }
