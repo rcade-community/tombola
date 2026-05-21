@@ -31,7 +31,6 @@ export function getVelocity(p: AnimatedPoint): Point {
     x: p.x - p._.x,
     y: p.y - p._.y,
   }
-  console.log(getNorm(v))
   return v
 }
 

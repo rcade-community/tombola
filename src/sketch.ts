@@ -106,8 +106,11 @@ const sketch = (p: p5) => {
           debug.drawBall(p, b, COLLISION_RADIUS)
 
           // Check for collisions
-          const collisionUpdate = shapes.getCollisionUpdate(p, b, hexagon.edges, COLLISION_RADIUS)
-          if (collisionUpdate) {
+          const collisionForce = shapes.getCollisionUpdate(p, b, hexagon.edges, COLLISION_RADIUS)
+          if (collisionForce) {
+            b.v.x += collisionForce.x
+            b.v.y += collisionForce.y
+
             const normNormal = mathHelpers.getNorm(b.v)
             // sound.genChord(p, b, t, normNormal, currentRoot)
 
